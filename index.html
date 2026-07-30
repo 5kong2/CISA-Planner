@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>CISA 22주 플래너</title>
+<style>
+:root{
+  --bg:#F0F3F1; --surface:#FFF; --ink:#17242B; --sub:#5C6C73; --faint:#8B999F;
+  --line:#DCE2E0; --green:#14614F; --greensoft:#E2EEE9; --greenline:#BCD6CC;
+  --amber:#A06A0A; --ambersoft:#F6EDDA; --stamp:#B0392F; --stampsoft:#F7E8E6;
+  --navy:#28506B; --navysoft:#E3EDF3;
+}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  background:var(--bg); color:var(--ink); font-size:14px; line-height:1.5;
+  padding-bottom:calc(66px + env(safe-area-inset-bottom));
+}
+.mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;}
+.wrap{max-width:760px; margin:0 auto; padding:0 16px;}
+button{font-family:inherit; cursor:pointer;}
+input{font-family:inherit;}
+
+/* 헤더 */
+header{padding:22px 0 14px; display:flex; align-items:flex-start; justify-content:space-between; gap:12px;}
+.eyebrow{font-size:11px; letter-spacing:2px; color:var(--green); font-weight:700; margin-bottom:6px;}
+h1{font-size:22px; font-weight:800; letter-spacing:-.5px; line-height:1.25;}
+.subtitle{font-size:12px; color:var(--sub); margin-top:6px;}
+.stamp{
+  width:88px; height:88px; border-radius:50%; flex-shrink:0;
+  border:2.5px dashed var(--stamp); color:var(--stamp); background:var(--surface);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; transform:rotate(-7deg);
+}
+.stamp .lbl{font-size:10px; letter-spacing:1.5px; font-weight:700;}
+.stamp .num{font-size:21px; font-weight:800; line-height:1.1;}
+.stamp .dt{font-size:9.5px; letter-spacing:1px; margin-top:2px;}
+
+/* 하단 탭바 (iOS 스타일) */
+nav{
+  position:fixed; bottom:0; left:0; right:0; z-index:50;
+  background:rgba(255,255,255,.95); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  border-top:1px solid var(--line); display:flex;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+nav button{
+  flex:1; padding:10px 4px 8px; background:none; border:none;
+  font-size:11px; font-weight:600; color:var(--faint);
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+}
+nav button.on{color:var(--green);}
+nav .ico{font-size:19px; line-height:1;}
+
+/* 공통 */
+.card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:14px;}
+.card h2{font-size:15px; font-weight:700; margin-bottom:4px;}
+.hint{font-size:12px; color:var(--sub); margin-bottom:10px;}
+.bar{background:#E6EAE8; border-radius:99px; overflow:hidden;}
+.bar>i{display:block; height:100%; border-radius:99px; transition:width .3s;}
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px;}
+.metric{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px;}
+.metric .k{font-size:11.5px; color:var(--sub); margin-bottom:5px;}
+.metric .v{font-size:23px; font-weight:800;}
+.metric .m{font-size:11px; color:var(--faint); margin-top:6px;}
+
+/* 태스크 행 */
+.row{display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid #EEF1EF;}
+.row:last-child{border-bottom:none;}
+.cb{
+  width:22px; height:22px; min-width:22px; border-radius:6px; border:1.5px solid #B7C2BE;
+  background:transparent; display:flex; align-items:center; justify-content:center; padding:0; margin-top:1px;
+}
+.row.done .cb{background:var(--green); border-color:var(--green);}
+.cb svg{display:none;}
+.row.done .cb svg{display:block;}
+.cb.navy.done-cb{background:var(--navy); border-color:var(--navy);}
+.day{
+  font-size:11px; font-weight:700; min-width:29px; text-align:center; padding:3px 0;
+  border-radius:6px; background:var(--navysoft); color:var(--navy); margin-top:2px;
+}
+.day.we{background:var(--ambersoft); color:var(--amber);}
+.txt{flex:1; font-size:13px; line-height:1.55;}
+.row.done .txt{color:var(--faint); text-decoration:line-through;}
+.hrs{font-size:10.5px; color:var(--faint); white-space:nowrap; margin-top:4px;}
+.when{
+  font-size:10px; color:var(--navy); background:var(--navysoft); font-weight:700;
+  padding:3px 8px; border-radius:6px; white-space:nowrap; margin-top:3px;
+}
+
+/* 플랜 아코디언 */
+.week{background:var(--surface); border:1.5px solid var(--line); border-radius:13px; margin-bottom:9px; overflow:hidden;}
+.week.cur{border-color:var(--green);}
+.whead{width:100%; display:flex; align-items:center; gap:9px; padding:12px 14px; background:none; border:none; text-align:left;}
+.wnum{font-size:12px; font-weight:800; color:var(--faint); min-width:32px;}
+.badge{font-size:10px; font-weight:700; padding:3px 8px; border-radius:6px; white-space:nowrap;}
+.wtitle{flex:1; min-width:0;}
+.wtitle b{font-size:13.5px; display:block;}
+.wtitle span{font-size:10.5px; color:var(--faint);}
+.wcount{font-size:11px; font-weight:700; color:var(--faint);}
+.wcount.full{color:var(--green);}
+.chev{transition:transform .2s; flex-shrink:0;}
+.week.open .chev{transform:rotate(180deg);}
+.wbarbox{padding:0 14px;}
+.wbody{display:none; padding:4px 14px 14px;}
+.week.open .wbody{display:block;}
+.tip{border-radius:10px; padding:10px 13px; font-size:12px; line-height:1.6; margin-top:10px;}
+
+/* 도메인 비중 바 */
+.dstack{display:flex; height:32px; border-radius:9px; overflow:hidden; margin:12px 0 14px;}
+.dstack div{display:flex; align-items:center; justify-content:center; color:#fff; font-size:10.5px; font-weight:700;}
+
+/* 정보 표 */
+.fact{display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid #EEF1EF; font-size:12.5px;}
+.fact:last-child{border-bottom:none;}
+.fact b{color:var(--sub); font-weight:600; min-width:58px; flex-shrink:0;}
+.fact span{text-align:right; line-height:1.5;}
+
+/* 자료 */
+.rescat{font-size:10.5px; letter-spacing:1.5px; font-weight:700; color:var(--green); border-bottom:1px solid var(--line); padding-bottom:6px; margin:14px 0 8px;}
+.res{display:flex; gap:10px; padding:7px 0; align-items:baseline;}
+.res .n{font-size:13px; font-weight:700;}
+.res .d{font-size:12px; color:var(--sub); line-height:1.55; margin-top:2px;}
+.pricetag{font-size:10.5px; white-space:nowrap; padding:3px 8px; border-radius:6px; background:#F0F2F1; color:var(--sub); font-weight:700;}
+.pricetag.free{background:var(--greensoft); color:var(--green);}
+.protip{background:var(--ambersoft); border:1px solid #E8D9B8; border-radius:10px; padding:12px 15px; font-size:12px; line-height:1.65; color:#6B4E10; margin-top:12px;}
+
+/* 입력 */
+.inrow{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;}
+.inrow input{
+  font-size:16px; padding:10px 12px; border-radius:10px; border:1.5px solid var(--line);
+  background:var(--bg); color:var(--ink); min-width:0;
+}
+.inrow input.lbl{flex:2; min-width:140px;}
+.inrow input.pct{flex:1; min-width:80px;}
+.btn{
+  font-size:13px; font-weight:700; border:none; border-radius:10px; padding:10px 16px;
+  background:var(--green); color:#fff;
+}
+.btn.ghost{background:var(--greensoft); color:var(--green); border:1px solid var(--greenline);}
+.btn.small{font-size:12px; padding:7px 12px;}
+
+/* 점수 목록 */
+.srow{display:flex; align-items:center; gap:9px; margin-bottom:8px;}
+.srow .sl{font-size:12px; min-width:92px; color:var(--sub);}
+.srow .sd{font-size:9.5px; color:var(--faint); min-width:66px;}
+.srow .sp{font-size:12px; font-weight:800; min-width:38px; text-align:right;}
+.srow .del{background:none; border:none; color:var(--faint); font-size:17px; padding:2px 4px;}
+
+/* 백업 */
+textarea{
+  width:100%; height:110px; font-size:11px; font-family:ui-monospace,Menlo,monospace;
+  border:1.5px solid var(--line); border-radius:10px; padding:10px; background:var(--bg); color:var(--ink);
+}
+.toast{
+  position:fixed; left:50%; bottom:90px; transform:translateX(-50%);
+  background:var(--ink); color:#fff; font-size:12.5px; padding:9px 18px; border-radius:99px;
+  opacity:0; pointer-events:none; transition:opacity .25s; z-index:99;
+}
+.toast.show{opacity:.95;}
+ul.rules{margin:0; padding-left:18px; font-size:12.5px; line-height:1.8; color:#1E4A3E;}
+.tab{display:none;}
+.tab.on{display:block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow mono">ISACA CISA · 2026 EXAM PLANNER</div>
+      <h1>CISA 22주 합격 플래너</h1>
+      <div class="subtitle">직장병행 · 월 휴무 · 화~금 저녁 + 주말 집중 · 8.4 → 12월 말 시험</div>
+    </div>
+    <div class="stamp" id="stamp">
+      <div class="lbl mono">EXAM</div>
+      <div class="num mono" id="dday">D-?</div>
+      <div class="dt mono" id="exdt"></div>
+    </div>
+  </header>
+  <main id="main"></main>
+</div>
+
+<nav id="nav">
+  <button data-tab="dash" class="on"><span class="ico">◉</span>대시보드</button>
+  <button data-tab="info"><span class="ico">ℹ︎</span>시험 정보</button>
+  <button data-tab="plan"><span class="ico">▤</span>22주 플랜</button>
+  <button data-tab="check"><span class="ico">✓</span>체크리스트</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ═══════ 데이터 ═══════ */
+const PLAN_START = new Date(2026,7,3);
+const DEFAULT_EXAM = "2026-12-26";
+const KEY = "cisa_planner_ios_v1";
+
+const DOMAINS = [
+  {id:"D1", name:"정보시스템 감사 프로세스", w:18, c:"#28506B", s:"#E3EDF3", weeks:"3주"},
+  {id:"D2", name:"IT 거버넌스 및 관리", w:18, c:"#5B4B8A", s:"#EBE7F4", weeks:"3주"},
+  {id:"D3", name:"IS 획득·개발·구현", w:12, c:"#8A5A22", s:"#F4EBDD", weeks:"2주"},
+  {id:"D4", name:"IS 운영 및 비즈니스 복원력", w:26, c:"#14614F", s:"#E2EEE9", weeks:"4주"},
+  {id:"D5", name:"정보자산 보호", w:26, c:"#9A3B52", s:"#F6E6EA", weeks:"4주"},
+];
+const PHASE = {
+  SETUP:{l:"준비", c:"#A06A0A", s:"#F6EDDA"}, REVIEW:{l:"통합복습", c:"#28506B", s:"#E3EDF3"},
+  MOCK:{l:"실전모의", c:"#B0392F", s:"#F7E8E6"}, FINAL:{l:"파이널", c:"#B0392F", s:"#F7E8E6"},
+  AFTER:{l:"시험 후", c:"#5C6C73", s:"#EDEFEE"},
+};
+const badge = w => PHASE[w.dm] ? PHASE[w.dm] :
+  (d => ({l:`${d.id} · ${d.w}%`, c:d.c, s:d.s}))(DOMAINS.find(x=>x.id===w.dm));
+
+const WEEKS = [
+{n:1, dates:"8.4 – 8.9", dm:"SETUP", title:"오리엔테이션 & 시험 신청", tasks:[
+["화","ISACA 멤버십 가입($135 + 한국지부 회비) — 응시료 $185 절약","30분"],
+["수","시험 등록·응시료 결제($575) 후 PSI에서 12월 말 시험일 예약","1h"],
+["목","CRM 28판 + QAE 12판(문제집 또는 온라인 DB) 회원가 구매","30분"],
+["금","시험 개요·도메인 비중 파악, CRM 목차 훑으며 전체 그림 잡기","1h"],
+["토","Hemang Doshi 유튜브 오리엔테이션 강의 + 요약노트 체계 세팅","2h"],
+["일","진단 테스트: QAE 무작위 30문 풀고 현재 실력·취약 도메인 측정","2h"]],
+tip:"결제·예약은 평일 저녁에 끝내고, 주말에 학습 환경(노트 앱·플래시카드 도구)을 완성하세요. 진단 테스트 점수는 체크리스트 탭에 기록해 두면 성장 비교가 됩니다."},
+{n:2, dates:"8.11 – 8.16", dm:"D1", title:"D1 ① 감사 표준·윤리·계획", tasks:[
+["화","CRM D1: ISACA 감사 표준·지침·윤리강령","1h"],
+["수","CRM D1: 리스크 기반 감사계획 수립","1h"],
+["목","CRM D1: 감사 유형·내부통제 평가 방법","1h"],
+["금","주중 범위 복습 + QAE D1 15문","1h"],
+["토","Doshi D1 강의 파트1 시청 + 요약노트 작성","3h"],
+["일","QAE D1 40문 + 오답노트 정리","3h"]],
+tip:"현업 감사 경험이 있어도 'ISACA가 원하는 정답'은 다릅니다. 오답노트에 내 직관과 ISACA 정답의 차이를 따로 기록하세요."},
+{n:3, dates:"8.18 – 8.23", dm:"D1", title:"D1 ② 감사 실행·증거 수집", tasks:[
+["화","CRM D1: 감사 프로젝트 관리·샘플링 기법","1h"],
+["수","CRM D1: 증거 수집 기법과 증거의 신뢰성 판단","1h"],
+["목","CRM D1: CAAT(컴퓨터 이용 감사기법)·데이터 분석","1h"],
+["금","주중 범위 복습 + QAE D1 15문","1h"],
+["토","Doshi D1 강의 파트2 + 샘플링·증거 비교표 만들기","3h"],
+["일","QAE D1 40문 + 오답노트","3h"]],
+tip:"샘플링 유형(속성/변량, 통계/비통계)은 매년 출제되는 단골. 주말에 비교표로 한 장 정리해 두면 파이널 주에 큰 힘이 됩니다."},
+{n:4, dates:"8.25 – 8.30", dm:"D1", title:"D1 ③ 보고·사후관리 + 도메인 마감", tasks:[
+["화","CRM D1: 감사보고서 작성·이해관계자 커뮤니케이션","1h"],
+["수","CRM D1: 사후관리(Follow-up)·감사 품질보증","1h"],
+["목","D1 요약노트 총정리(한 장 요약)","1h"],
+["금","QAE D1 20문 속도전 연습","1h"],
+["토","D1 미니 모의: QAE D1 50문 실전 타이머 풀이","3h"],
+["일","오답 분석 + 취약 주제만 CRM 재독","2.5h"]],
+tip:"미니 모의 목표 정답률 65% 이상. 미달이면 다음 주 화·수 30분씩 D1 보충을 끼워 넣고 D2 진도를 소폭 늦추세요."},
+{n:5, dates:"9.1 – 9.6", dm:"D2", title:"D2 ① IT 거버넌스·조직", tasks:[
+["화","CRM D2: IT 거버넌스 프레임워크·IT 전략","1h"],
+["수","CRM D2: 조직구조·역할과 책임(RACI)","1h"],
+["목","CRM D2: 정책·표준·절차 체계","1h"],
+["금","주중 범위 복습 + QAE D2 15문","1h"],
+["토","Doshi D2 강의 파트1 + 요약노트","3h"],
+["일","QAE D2 40문 + 오답노트","3h"]],
+tip:"거버넌스(방향 제시) vs 관리(실행)의 구분이 D2의 뼈대. 문제에서 '이사회/경영진' 주어를 보면 거버넌스 관점 정답을 고르는 훈련을 하세요."},
+{n:6, dates:"9.8 – 9.13", dm:"D2", title:"D2 ② 리스크·성과·자원 관리", tasks:[
+["화","CRM D2: IT 리스크 관리 프로세스","1h"],
+["수","CRM D2: 성과 모니터링(BSC·KPI·KRI)","1h"],
+["목","CRM D2: 인적자원 관리·직무분리(SoD)","1h"],
+["금","주중 범위 복습 + QAE D2 15문","1h"],
+["토","Doshi D2 강의 파트2 + SoD 매트릭스 정리","3h"],
+["일","QAE D2 40문 + 오답노트","3h"]],
+tip:"직무분리(SoD)는 D2·D4·D5 전역에서 출제됩니다. 이번 주에 확실히 잡아두면 이후 도메인 학습 속도가 빨라집니다."},
+{n:7, dates:"9.15 – 9.20", dm:"D2", title:"D2 ③ 외주·품질 + 도메인 마감", tasks:[
+["화","CRM D2: 아웃소싱·IT 서비스 공급자 감독","1h"],
+["수","CRM D2: 품질보증·프로세스 성숙도 모델","1h"],
+["목","D2 요약노트 총정리(한 장 요약)","1h"],
+["금","QAE D2 20문 속도전","1h"],
+["토","D2 미니 모의: QAE D2 50문 실전 풀이","3h"],
+["일","D1+D2 통합 복습 + 혼합 오답 재점검","2.5h"]],
+tip:"다음 주는 추석 연휴가 낀 주간입니다. 이번 주말에 D1·D2를 확실히 닫아 두고 연휴 부담을 줄이세요."},
+{n:8, dates:"9.22 – 9.27", dm:"D3", title:"D3 ① 프로젝트·SDLC (추석 연휴 주)", holi:"추석 연휴 9.24(목)–9.26(토)", tasks:[
+["화","CRM D3: 프로젝트 거버넌스·타당성 분석(ROI·NPV)","1h"],
+["수","CRM D3: SDLC·개발방법론(폭포수·애자일·DevOps)","1h"],
+["목","연휴: 가족 일정 우선, 이동 중 Doshi D3 강의 가볍게 청취","1h"],
+["금","연휴: QAE D3 20문(짧게 유지, 리듬만 지키기)","1h"],
+["토","연휴: 완전 휴식 또는 D1·D2 오답노트 가벼운 회독","2h"],
+["일","QAE D3 30문 + 오답노트","2.5h"]],
+tip:"연휴 주는 '진도 욕심'보다 '리듬 유지'가 목표. D3는 비중 12%로 가장 가벼우니 연휴에 배치한 것 자체가 전략입니다."},
+{n:9, dates:"9.29 – 10.4", dm:"D3", title:"D3 ② 테스트·이행 + 중간 점검", holi:"개천절 10.3(토)", tasks:[
+["화","CRM D3: 테스트 방법론(단위·통합·UAT·회귀)","1h"],
+["수","CRM D3: 데이터 이행(마이그레이션)·전환 전략","1h"],
+["목","CRM D3: 이행 후 검토(PIR)·변경관리, D3 요약 정리","1h"],
+["금","QAE D3 20문 속도전","1h"],
+["토","개천절 활용: D3 미니 모의 40문 + 오답","3h"],
+["일","중간 점검: D1~D3 QAE 혼합 40문(누적 정답률 확인)","3h"]],
+tip:"전환 전략 4종(직접·병행·단계·파일럿)의 리스크 비교는 시험 단골. 중간 점검 정답률을 체크리스트 탭 점수 기록에 남기세요."},
+{n:10, dates:"10.6 – 10.11", dm:"D4", title:"D4 ① IT 서비스 관리 (한글날 주)", holi:"한글날 10.9(금)", tasks:[
+["화","CRM D4: IT 서비스 관리·SLA/OLA","1h"],
+["수","CRM D4: IT 자산관리·잡 스케줄링","1h"],
+["목","CRM D4: 시스템 인터페이스·EUC(최종사용자 컴퓨팅)","1h"],
+["금","한글날 활용: QAE D4 25문 + 주중 복습","1.5h"],
+["토","Doshi D4 강의 파트1 + 요약노트","3h"],
+["일","QAE D4 40문 + 오답노트","3h"]],
+tip:"여기부터 시험의 52%(D4+D5) 구간. 앞으로 8주가 합격을 결정합니다. 평일 학습이 밀리면 반드시 주말에 보충하세요."},
+{n:11, dates:"10.13 – 10.18", dm:"D4", title:"D4 ② DB·인프라·변경관리", tasks:[
+["화","CRM D4: 데이터베이스 관리·DBA 통제","1h"],
+["수","CRM D4: 네트워크 인프라 운영 기초","1h"],
+["목","CRM D4: 패치·릴리스·형상 관리","1h"],
+["금","주중 범위 복습 + QAE D4 15문","1h"],
+["토","Doshi D4 강의 파트2 + 요약노트","3h"],
+["일","QAE D4 40문 + 오답노트","3h"]],
+tip:"현업 인프라 지식이 있다면 CRM 정독 대신 문제 먼저 풀고 틀린 부분만 역으로 읽는 '문제 우선' 방식이 훨씬 효율적입니다."},
+{n:12, dates:"10.20 – 10.25", dm:"D4", title:"D4 ③ 인시던트·재해복구(DRP)", tasks:[
+["화","CRM D4: 인시던트 관리 vs 문제 관리","1h"],
+["수","CRM D4: 재해복구 개념·RTO/RPO/MTD","1h"],
+["목","CRM D4: 백업 유형(전체·증분·차등)·복원 전략","1h"],
+["금","주중 범위 복습 + QAE D4 15문","1h"],
+["토","Doshi BCP/DRP 특강 시청 + RTO/RPO 도식 정리","3h"],
+["일","QAE D4 40문 + 오답노트","3h"]],
+tip:"RTO/RPO 계산·백업 유형 비교는 100% 출제 영역. 주말에 직접 그림으로 그려보면 절대 안 잊힙니다."},
+{n:13, dates:"10.27 – 11.1", dm:"D4", title:"D4 ④ BCP + 도메인 마감", tasks:[
+["화","CRM D4: BIA(비즈니스 영향분석)·BCP 수립","1h"],
+["수","CRM D4: DR 사이트 유형(핫·웜·콜드)·테스트 방법","1h"],
+["목","D4 요약노트 총정리(두 장 요약)","1h"],
+["금","QAE D4 20문 속도전","1h"],
+["토","D4 미니 모의: QAE D4 60문 실전 풀이","3.5h"],
+["일","오답 분석 + DR 사이트·BCP 테스트 암기카드 제작","2.5h"]],
+tip:"BCP 테스트 방법 5종(체크리스트→시뮬레이션→전체 중단)의 강도 순서와, BIA가 항상 '가장 먼저'라는 원칙을 확실히."},
+{n:14, dates:"11.3 – 11.8", dm:"D5", title:"D5 ① 보안 프레임워크·접근통제", tasks:[
+["화","CRM D5: 정보자산 보안 프레임워크·데이터 분류","1h"],
+["수","CRM D5: 물리적·환경적 통제","1h"],
+["목","CRM D5: 논리적 접근통제·IAM·인증 3요소","1h"],
+["금","주중 범위 복습 + QAE D5 15문","1h"],
+["토","Doshi D5 강의 파트1 + 요약노트","3h"],
+["일","QAE D5 40문 + 오답노트","3h"]],
+tip:"정보보호 전공자의 홈그라운드지만 방심 금지 — CISA는 기술이 아니라 '감사인이 무엇을 먼저 점검하는가'를 묻습니다."},
+{n:15, dates:"11.10 – 11.15", dm:"D5", title:"D5 ② 네트워크·클라우드 보안", tasks:[
+["화","CRM D5: 네트워크 보안·방화벽·IDS/IPS","1h"],
+["수","CRM D5: 무선·VPN·원격접속 보안","1h"],
+["목","CRM D5: 가상화·클라우드 보안 통제","1h"],
+["금","주중 범위 복습 + QAE D5 15문","1h"],
+["토","Doshi D5 강의 파트2 + IDS/IPS·방화벽 비교표","3h"],
+["일","QAE D5 40문 + 오답노트","3h"]],
+tip:"현업 지식과 시험 지식이 가장 잘 맞는 주간. 아낀 시간은 D4 오답 재복습에 재투자하는 것이 점수 효율이 높습니다."},
+{n:16, dates:"11.17 – 11.22", dm:"D5", title:"D5 ③ 암호화·데이터 보호", tasks:[
+["화","CRM D5: 암호화 기초(대칭·비대칭·해시)·PKI","1h"],
+["수","CRM D5: 데이터 유출 방지(DLP)·프라이버시","1h"],
+["목","CRM D5: 보안 인식교육·외부위탁 보안 관리","1h"],
+["금","주중 범위 복습 + QAE D5 15문","1h"],
+["토","PKI·전자서명 흐름 집중 정리(직접 도식화)","3h"],
+["일","QAE D5 40문 + 오답노트","3h"]],
+tip:"'기밀성=수신자 공개키, 서명=송신자 개인키' 같은 키 사용 조합 문제는 도식 한 장이면 끝. 시험 직전에도 이 그림만 다시 봅니다."},
+{n:17, dates:"11.24 – 11.29", dm:"D5", title:"D5 ④ 보안 사고 대응 + 도메인 마감", tasks:[
+["화","CRM D5: 보안 이벤트 모니터링·SIEM","1h"],
+["수","CRM D5: 침해사고 대응 절차·디지털 포렌식(증거보전)","1h"],
+["목","D5 요약노트 총정리(두 장 요약)","1h"],
+["금","QAE D5 20문 속도전","1h"],
+["토","D5 미니 모의: QAE D5 60문 실전 풀이","3.5h"],
+["일","오답 분석 + D4·D5 취약 주제 집중 보강","3h"]],
+tip:"포렌식에서는 '증거 사본으로 분석, 원본 보전, 연계보관성(Chain of Custody)'이 핵심 3원칙. 이것으로 전 도메인 진도 완료!"},
+{n:18, dates:"12.1 – 12.6", dm:"REVIEW", title:"통합 복습 ① — D1~D3 회독", tasks:[
+["화","D1 요약노트 + 오답노트 회독","1h"],
+["수","D2 요약노트 + 오답노트 회독","1h"],
+["목","D3 요약노트 + 오답노트 회독","1h"],
+["금","QAE 전 도메인 혼합 30문","1h"],
+["토","QAE 혼합 75문 실전 풀이(2.5시간 타이머)","3.5h"],
+["일","오답 분석 + 정답률 최하 도메인 CRM 발췌 재독","3h"]],
+tip:"이제 새 자료는 금지, 회독만 반복. QAE 온라인 DB의 도메인별 정답률 통계를 보고 약점을 숫자로 관리하세요."},
+{n:19, dates:"12.8 – 12.13", dm:"REVIEW", title:"통합 복습 ② + 모의고사 1차", tasks:[
+["화","D4 요약노트 + 오답노트 회독","1h"],
+["수","D5 요약노트 + 오답노트 회독","1h"],
+["목","헷갈림 비교표 제작(RTO/RPO, IDS/IPS, 감사증거 등)","1h"],
+["금","QAE 혼합 30문 + 컨디션 조절","1h"],
+["토","모의고사 1차: 150문 4시간 완전 실전(휴식 없이)","4h"],
+["일","모의 1차 전체 리뷰 + 점수 기록·도메인별 분석","3h"]],
+tip:"모의고사는 반드시 토요일 오전, 실제 시험과 같은 시간대에. 4시간 집중력 자체가 훈련 대상입니다. 점수는 체크리스트 탭에 기록!"},
+{n:20, dates:"12.15 – 12.20", dm:"MOCK", title:"실전 주간 — 모의고사 2차", tasks:[
+["화","모의 1차 취약 도메인 집중 보강","1h"],
+["수","오답노트 전체 회독 1회전","1h"],
+["목","QAE 혼합 30문 속도전","1h"],
+["금","암기카드(비교표·수치) 최종 점검","1h"],
+["토","모의고사 2차: 150문 4시간 완전 실전","4h"],
+["일","모의 2차 리뷰 + 점수 기록, 시험 주 전략 확정","3h"]],
+tip:"모의 2회 평균 정답률 70%↑면 합격권(450/800 환산 여유). 65% 미만인 도메인만 남은 기간 타깃으로 삼으세요."},
+{n:21, dates:"12.22 – 12.27", dm:"FINAL", title:"파이널 주간 — 시험 D-DAY", holi:"성탄절 12.25(금) · 시험 12.26(토)", tasks:[
+["화","오답노트 전체 회독 2회전(틀린 이유 중심)","1h"],
+["수","ISACA식 정답 원칙 정리: 감사인 관점·리스크 우선·경영진 보고","1h"],
+["목","전 도메인 요약노트 속독 + 영문 신분증·수험 안내 최종 확인","1h"],
+["금","성탄절: 완전 휴식 + 시험장 경로/원격감독 환경 최종 점검","30분"],
+["토","🎯 시험 당일 — 아침엔 비교표 한 장만, 문항당 96초 페이스 유지","4h"],
+["일","휴식 + 셀프 회고 메모","-"]],
+tip:"시험 전날 밤샘 금지. 답이 둘로 좁혀지면 '더 넓은 리스크를 다루는 보기, 감사인 역할에 맞는 보기'가 ISACA의 정답입니다."},
+{n:22, dates:"12.29 – 1.3", dm:"AFTER", title:"결과 확인 & 인증 신청", tasks:[
+["화","예비 점수 확인(시험 직후 통보) + 공식 결과 대기(10영업일 내)","10분"],
+["수","합격 시: 인증 신청 절차 확인 — 경력 검증 서류·신청비 $50","30분"],
+["목","CPE 정책 파악(연 20시간·3년 120시간) 및 유지비 확인","30분"],
+["금","만약을 위한 플랜 B 확인: 재응시는 30일 후부터 가능(12개월 내 4회)","10분"],
+["토","수고한 나를 위한 보상 🎉","-"],
+["일","22주 회고: 플래너 완료율·점수 기록 돌아보기","30분"]],
+tip:"합격 점수는 5년간 유효하므로 경력 요건(5년, 최대 3년 대체 가능)이 완성되는 시점에 인증 신청해도 됩니다."},
+];
+
+const MILESTONES = [
+["m1","ISACA 멤버십 가입 ($135 + 지부 회비 — 응시료 $185 할인으로 즉시 회수)","1주차"],
+["m2","시험 등록 및 응시료 결제 (회원 $575 / 비회원 $760, 환불 불가)","1주차"],
+["m3","PSI 시험 일정·장소 예약 (시험센터 또는 온라인 원격감독 선택)","1주차"],
+["m4","CISA Review Manual 28판 구입 (회원 $109)","1주차"],
+["m5","QAE 12판 문제집 또는 온라인 문제 DB 12개월 구독 구입","1주차"],
+["m6","영문 신분증(여권 등) 유효기간 확인 — 등록 이름과 일치 필수","18주차까지"],
+["m7","시험 환경 점검 (센터 경로 답사 or 원격감독 시스템 호환성 테스트)","21주차"],
+["m8","시험 응시 🎯","12.26(토)"],
+["m9","합격 후 인증 신청 (신청비 $50, 경력 검증 — 합격 후 5년 내)","22주차~"],
+["m10","CPE 유지 계획 수립 (연 20시간 / 3년 120시간, 연회비 회원 $45)","인증 후"],
+];
+
+const RESOURCES = [
+["필수 · 유료",[
+["CISA Review Manual 28판 (CRM)","공식 기본서. 정독 1회 + 취약 부분 발췌독. 현업자는 '문제 먼저 → 틀린 부분 역독'이 효율적","회원 $109"],
+["CISA QAE 12판 또는 온라인 문제 DB","합격의 핵심. 최소 2회독 목표. 온라인 DB는 도메인별 정답률 통계·모의고사 모드 제공으로 직장인에게 추천","회원가"]]],
+["무료 · 최고 가성비",[
+["Hemang Doshi 유튜브 채널","전 세계 수험생 표준 무료 강의. 도메인별 핵심 요약 + 문제 풀이 사고법. 주말 강의 시청은 이 채널 기준","무료"],
+["Prabh Nair 'Coffee Shots' 유튜브","헷갈리는 개념(IDS/IPS, RTO/RPO 등)을 5~10분 단위로 정리. 출퇴근·점심시간용","무료"],
+["r/CISA (레딧) · ISACA Engage","최신 합격 후기·시험 경향·자료 조합 검증. 시작 전과 시험 2주 전에 한 번씩","무료"]]],
+["선택 · 국내",[
+["ISACA Korea 강좌·한글 교재","영어 독해 부담 시 보조용. 한국어 응시 시 번역 어색함 대비 영문 용어 병행 권장","유료"],
+["ISACA 공식 온라인 리뷰 코스","$795~로 고가라 필수 아님. CRM+QAE+Doshi 조합으로 충분","혼합"]]],
+];
+
+/* ═══════ 상태 & 저장 ═══════ */
+let S = { done:{}, miles:{}, examDate:DEFAULT_EXAM, scores:[] };
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) S = Object.assign(S, JSON.parse(raw));
+} catch(e) {}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"), 1800);
+}
+
+/* ═══════ 계산 ═══════ */
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function day0(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function curWeek(){
+  const diff = Math.floor((day0(new Date())-PLAN_START)/864e5);
+  if (diff<0) return 0;
+  const w = Math.floor(diff/7)+1;
+  return w>22?23:w;
+}
+function dday(){
+  const [y,m,d] = S.examDate.split("-").map(Number);
+  return Math.round((new Date(y,m-1,d)-day0(new Date()))/864e5);
+}
+function stats(){
+  let t=0,dn=0; const by={};
+  WEEKS.forEach(w=>w.tasks.forEach((_,i)=>{
+    t++; const k=`w${w.n}-${i}`, ok=!!S.done[k];
+    if(ok)dn++;
+    if(!by[w.dm]) by[w.dm]={t:0,d:0};
+    by[w.dm].t++; if(ok)by[w.dm].d++;
+  }));
+  return {t, dn, pct: t?Math.round(dn/t*100):0, by};
+}
+const todayKo = () => ["일","월","화","수","목","금","토"][new Date().getDay()];
+
+/* ═══════ 렌더 ═══════ */
+let TAB = "dash", OPEN = null;
+const CHECK_SVG = '<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.5L4.8 9L10 3.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function taskRows(w, highlightToday){
+  const tk = todayKo(), cw = curWeek();
+  return w.tasks.map((t,i)=>{
+    const id = `w${w.n}-${i}`, ok = !!S.done[id];
+    const we = t[0]==="토"||t[0]==="일";
+    const hl = highlightToday && w.n===cw && t[0]===tk;
+    return `<div class="row ${ok?"done":""}" ${hl?'style="background:var(--greensoft); margin:0 -18px; padding-left:18px; padding-right:18px;"':""}>
+      <button class="cb" onclick="toggleTask('${id}')">${CHECK_SVG}</button>
+      <span class="day ${we?"we":""} mono">${t[0]}</span>
+      <span class="txt">${esc(t[1])}</span>
+      <span class="hrs mono">${t[2]}</span>
+    </div>`;
+  }).join("");
+}
+
+function renderStamp(){
+  const dd = dday();
+  const el = document.getElementById("stamp");
+  const col = dd>=0 ? "var(--stamp)" : "var(--green)";
+  el.style.borderColor = col; el.style.color = col;
+  document.getElementById("dday").textContent = dd>0?`D-${dd}`:dd===0?"D-DAY":"PASS?";
+  document.getElementById("exdt").textContent = S.examDate.slice(5).replace("-",".");
+}
+
+function renderDash(){
+  const st = stats(), cw = curWeek(), dd = dday();
+  const w = WEEKS.find(x=>x.n===cw) || WEEKS[0];
+  const last = S.scores.length ? S.scores[S.scores.length-1] : null;
+  return `
+  <div class="grid">
+    <div class="metric"><div class="k">전체 학습 진행률</div>
+      <div class="v mono">${st.pct}<small style="font-size:14px;color:var(--faint)">%</small></div>
+      <div class="bar" style="height:7px;margin-top:8px"><i style="width:${st.pct}%;background:var(--green)"></i></div>
+      <div class="m mono">${st.dn} / ${st.t} 과업 완료</div></div>
+    <div class="metric"><div class="k">현재 위치</div>
+      <div class="v mono">${cw===0?"시작 전":cw===23?"완주":"W"+cw}<small style="font-size:14px;color:var(--faint)"> / 22주</small></div>
+      <div class="m">${cw===0?`8.4(화) 학습 시작 — D-day까지 ${dd}일`:cw<=22?esc(w.title):"22주 여정 종료"}</div></div>
+    <div class="metric"><div class="k">최근 모의 점수</div>
+      <div class="v mono" style="color:${last?(last.pct>=70?"var(--green)":"var(--amber)"):"var(--faint)"}">${last?last.pct+"%":"—"}</div>
+      <div class="m">${last?esc(last.label)+" · 목표 70%↑":"체크리스트 탭에서 기록"}</div></div>
+  </div>
+
+  <div class="card"><h2>도메인별 진행률 <small style="font-weight:500;font-size:11px;color:var(--faint)">(출제 비중순 배분)</small></h2>
+    ${DOMAINS.map(d=>{
+      const s = st.by[d.id]||{t:0,d:0};
+      const pct = s.t?Math.round(s.d/s.t*100):0;
+      return `<div style="margin-top:11px">
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px">
+          <span><b class="mono" style="color:${d.c}">${d.id}</b> <span style="color:var(--sub)">${d.name}</span> <small class="mono" style="color:var(--faint)">· ${d.w}%</small></span>
+          <span class="mono" style="color:var(--sub)">${pct}%</span></div>
+        <div class="bar" style="height:7px"><i style="width:${pct}%;background:${d.c}"></i></div></div>`;
+    }).join("")}
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2 style="margin:0">${cw===0?"첫 주 미리보기 — W1":cw===23?"22주 완주! 🎉":"이번 주 할 일 — W"+cw}</h2>
+      <button class="btn ghost small" onclick="goPlan()">전체 플랜 →</button>
+    </div>
+    ${cw===23?'<p class="hint">모든 여정이 끝났습니다. 체크리스트 탭에서 인증 신청을 마무리하세요.</p>':taskRows(w,true)}
+  </div>
+
+  <div class="card" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <div style="flex:1;min-width:180px"><h2 style="margin:0">시험일 설정</h2>
+      <div class="hint" style="margin:3px 0 0">PSI 상시시험이라 날짜 변경 가능. 기본값 12.26(토)</div></div>
+    <input type="date" value="${S.examDate}" onchange="setExam(this.value)" class="mono" style="font-size:15px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)">
+  </div>`;
+}
+
+function renderInfo(){
+  const facts1 = [["형식","CBT 객관식 150문항 / 4시간 (문항당 약 96초)"],["채점","200–800 스케일 · 450점 이상 합격"],["운영","PSI 상시시험 — 시험센터 또는 온라인 원격감독"],["언어","다국어 지원 (한국어 선택 가능 여부는 등록 시 확인)"],["유효성","합격 점수 5년 유효 · 등록 후 12개월 내 응시"],["재응시","1차 불합격 시 30일 후, 이후 90일 간격 (12개월 내 4회)"]];
+  const facts2 = [["① 멤버십","isaca.org 가입 $135 + 한국지부 회비 (강력 추천)"],["② 시험 등록","응시료 회원 $575 / 비회원 $760 (환불·양도 불가)"],["③ 일정 예약","PSI 사이트에서 날짜·장소 선택 (결제 48시간 후부터)"],["④ 응시","영문 신분증 지참 (등록 이름과 일치 필수)"],["⑤ 인증 신청","합격 후 $50 + 경력 검증 (5년, 최대 3년 대체)"],["유지","연회비 회원 $45 · CPE 연 20시간/3년 120시간"]];
+  return `
+  <div class="card"><h2>시험 개요</h2>
+    ${facts1.map(f=>`<div class="fact"><b>${f[0]}</b><span>${f[1]}</span></div>`).join("")}</div>
+  <div class="card"><h2>신청 절차 & 비용</h2>
+    ${facts2.map(f=>`<div class="fact"><b>${f[0]}</b><span>${f[1]}</span></div>`).join("")}</div>
+  <div class="card"><h2>도메인 구성 <small style="font-weight:500;font-size:11px;color:var(--faint)">2024 개정 · 2026 유효</small></h2>
+    <div class="hint">D4 + D5가 전체의 52% — 플랜 후반 8주를 여기에 배정한 이유입니다.</div>
+    <div class="dstack">${DOMAINS.map(d=>`<div class="mono" style="width:${d.w}%;background:${d.c}">${d.id}·${d.w}%</div>`).join("")}</div>
+    ${DOMAINS.map(d=>`<div style="display:flex;gap:9px;align-items:baseline;font-size:13px;padding:4px 0">
+      <b class="mono" style="color:${d.c};min-width:26px">${d.id}</b><span style="flex:1">${d.name}</span>
+      <small class="mono" style="color:var(--faint)">플랜 ${d.weeks}</small></div>`).join("")}</div>
+  <div class="card"><h2>참고자료 — 현실적인 최소 조합</h2>
+    <div class="hint">검증된 합격 공식: <b style="color:var(--green)">CRM(개념) + QAE(문제 2회독) + Doshi(무료 강의)</b>. 이 3개면 충분합니다.</div>
+    ${RESOURCES.map(g=>`<div class="rescat mono">${g[0]}</div>`+g[1].map(it=>`
+      <div class="res"><div style="flex:1"><div class="n">${it[0]}</div><div class="d">${it[1]}</div></div>
+      <span class="pricetag ${it[2]==="무료"?"free":""} mono">${it[2]}</span></div>`).join("")).join("")}
+    <div class="protip"><b>현업자 팁</b> — CISA는 기술 시험이 아니라 "감사인의 사고방식" 시험입니다. 정답이 둘로 좁혀지면 ①감사인 역할 범위 내 행동 ②더 넓은 리스크를 다루는 보기 ③경영진 보고·통제 우선 순으로 고르는 것이 ISACA 방식입니다.</div></div>`;
+}
+
+function renderPlan(){
+  const cw = curWeek();
+  return `
+  <div class="card" style="font-size:12px;color:var(--sub);line-height:1.65">
+    <b style="color:var(--ink)">주간 리듬</b> — 월요일 완전 휴무 · 화~금 저녁 1~1.5h(개념+소량 문제) · 주말 2.5~4h(강의·문제 대량·모의). 밀린 진도는 그 주 주말에 보충, 다음 주 이월 금지.
+  </div>
+  ${WEEKS.map(w=>{
+    const b = badge(w);
+    const dn = w.tasks.filter((_,i)=>S.done[`w${w.n}-${i}`]).length;
+    const pct = Math.round(dn/w.tasks.length*100);
+    const open = OPEN===w.n, isCur = cw===w.n;
+    return `<div class="week ${isCur?"cur":""} ${open?"open":""}" id="wk${w.n}">
+      <button class="whead" onclick="toggleWeek(${w.n})">
+        <span class="wnum mono">W${w.n}</span>
+        <span class="badge mono" style="background:${b.s};color:${b.c}">${b.l}</span>
+        <span class="wtitle"><b>${esc(w.title)}${isCur?' <small class="mono" style="color:var(--green);font-size:10px">● 이번 주</small>':""}</b>
+        <span class="mono">${w.dates}${w.holi?" · "+w.holi:""}</span></span>
+        <span class="wcount mono ${pct===100?"full":""}">${dn}/${w.tasks.length}</span>
+        <svg class="chev" width="13" height="13" viewBox="0 0 14 14"><path d="M3 5.5L7 9.5L11 5.5" stroke="#8B999F" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="wbarbox"><div class="bar" style="height:4px"><i style="width:${pct}%;background:${b.c}"></i></div></div>
+      <div class="wbody">${taskRows(w,false)}
+        <div class="tip" style="background:${b.s};color:${b.c}"><b>자료 활용</b> · ${esc(w.tip)}</div></div>
+    </div>`;
+  }).join("")}`;
+}
+
+function renderCheck(){
+  const st = stats();
+  const md = MILESTONES.filter(m=>S.miles[m[0]]).length;
+  return `
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><h2>절차 마일스톤</h2>
+      <span class="mono" style="font-size:12px;color:var(--sub)">${md}/${MILESTONES.length}</span></div>
+    <div class="hint">신청부터 인증 유지까지, 놓치면 안 되는 행정 절차입니다.</div>
+    ${MILESTONES.map(m=>{
+      const ok = !!S.miles[m[0]];
+      return `<div class="row ${ok?"done":""}">
+        <button class="cb ${ok?"":""}" style="${ok?"background:var(--navy);border-color:var(--navy)":""}" onclick="toggleMile('${m[0]}')">${CHECK_SVG}</button>
+        <span class="txt">${esc(m[1])}</span><span class="when mono">${m[2]}</span></div>`;
+    }).join("")}
+  </div>
+
+  <div class="card"><h2>점수 기록 — 목표 달성 관리</h2>
+    <div class="hint">진단(W1) → 중간점검(W9) → 미니 모의 → 모의 1·2차 정답률을 기록. <b style="color:var(--green)">안정 합격선 70% 이상</b>.</div>
+    <div class="inrow">
+      <input class="lbl" id="scLabel" placeholder="예: 모의고사 1차">
+      <input class="pct mono" id="scPct" placeholder="정답률 %" inputmode="numeric" pattern="[0-9]*">
+      <button class="btn" onclick="addScore()">기록</button>
+    </div>
+    ${S.scores.length===0
+      ? '<div style="font-size:12.5px;color:var(--faint);text-align:center;padding:14px 0">아직 기록이 없습니다. W1 일요일 진단 테스트부터 남겨보세요.</div>'
+      : S.scores.map((s,i)=>{
+        const col = s.pct>=70?"var(--green)":s.pct>=55?"var(--amber)":"var(--stamp)";
+        return `<div class="srow"><span class="sl">${esc(s.label)}</span><span class="sd mono">${s.at}</span>
+          <div class="bar" style="flex:1;height:9px"><i style="width:${s.pct}%;background:${col}"></i></div>
+          <span class="sp mono" style="color:${col}">${s.pct}%</span>
+          <button class="del" onclick="delScore(${i})" aria-label="삭제">×</button></div>`;
+      }).join("") + '<div style="font-size:11px;color:var(--faint);margin-top:4px">70% 미만이면 해당 시점의 취약 도메인 QAE를 우선 배정하세요.</div>'}
+  </div>
+
+  <div class="card" style="background:var(--greensoft);border-color:var(--greenline)">
+    <h2 style="color:var(--green)">22주 완주 원칙</h2>
+    <ul class="rules">
+      <li>월요일은 반드시 쉰다 — 번아웃 방지가 곧 완주 전략</li>
+      <li>평일에 밀린 진도는 그 주 주말에 정산, 다음 주 이월 금지</li>
+      <li>진도율(${st.pct}%)보다 오답노트의 두께가 실력 — 틀린 이유를 기록</li>
+      <li>18주차부터 새 자료 금지, 회독과 모의고사만 반복</li>
+    </ul>
+  </div>
+
+  <div class="card"><h2>데이터 백업 / 복원</h2>
+    <div class="hint">iOS는 파일을 여는 방식에 따라 저장소가 초기화될 수 있습니다. 중요한 시점(주 1회·모의고사 후)마다 백업 코드를 복사해 메모 앱에 보관하세요. 다른 기기(PC 플래너 등)로 옮길 때도 사용합니다.</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+      <button class="btn ghost small" onclick="exportData()">백업 코드 만들기</button>
+      <button class="btn ghost small" onclick="copyBackup()">복사</button>
+      <button class="btn small" onclick="importData()">붙여넣은 코드 복원</button>
+    </div>
+    <textarea id="backup" placeholder="'백업 코드 만들기'를 누르면 여기에 코드가 생성됩니다. 복원하려면 보관해 둔 코드를 붙여넣고 '복원'을 누르세요."></textarea>
+  </div>`;
+}
+
+function render(){
+  renderStamp();
+  const m = document.getElementById("main");
+  m.innerHTML = TAB==="dash"?renderDash():TAB==="info"?renderInfo():TAB==="plan"?renderPlan():renderCheck();
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.tab===TAB));
+}
+
+/* ═══════ 이벤트 ═══════ */
+window.toggleTask = id => { S.done[id]=!S.done[id]; save(); render(); };
+window.toggleMile = id => { S.miles[id]=!S.miles[id]; save(); render(); };
+window.toggleWeek = n => { OPEN = OPEN===n?null:n; render();
+  if(OPEN){ const el=document.getElementById("wk"+n); if(el) setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"nearest"}),50); } };
+window.setExam = v => { if(v){ S.examDate=v; save(); render(); } };
+window.goPlan = () => { TAB="plan"; OPEN=curWeek()||1; render();
+  const el=document.getElementById("wk"+OPEN); if(el) setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"center"}),80); };
+window.addScore = () => {
+  const l = document.getElementById("scLabel").value.trim();
+  const p = parseInt(document.getElementById("scPct").value,10);
+  if(!l || isNaN(p) || p<0 || p>100){ toast("이름과 0~100 정답률을 입력하세요"); return; }
+  S.scores.push({label:l, pct:p, at:new Date().toISOString().slice(0,10)});
+  save(); render(); toast("점수를 기록했습니다");
+};
+window.delScore = i => { S.scores.splice(i,1); save(); render(); };
+window.exportData = () => {
+  document.getElementById("backup").value = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  toast("백업 코드 생성 완료 — 복사해 메모에 보관하세요");
+};
+window.copyBackup = () => {
+  const ta = document.getElementById("backup");
+  if(!ta.value){ toast("먼저 백업 코드를 만드세요"); return; }
+  ta.select(); ta.setSelectionRange(0, 999999);
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(ta.value); }
+    else document.execCommand("copy");
+    toast("클립보드에 복사되었습니다");
+  }catch(e){ toast("길게 눌러 직접 복사해 주세요"); }
+};
+window.importData = () => {
+  const v = document.getElementById("backup").value.trim();
+  if(!v){ toast("복원할 코드를 붙여넣어 주세요"); return; }
+  try{
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(v))));
+    if(typeof parsed!=="object" || !parsed) throw 0;
+    S = Object.assign({done:{},miles:{},examDate:DEFAULT_EXAM,scores:[]}, parsed);
+    save(); render(); toast("복원이 완료되었습니다");
+  }catch(e){ toast("코드 형식이 올바르지 않습니다"); }
+};
+document.getElementById("nav").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  TAB = b.dataset.tab;
+  if(TAB==="plan" && OPEN===null) OPEN = curWeek()||1;
+  render(); window.scrollTo({top:0});
+});
+
+OPEN = curWeek()||1;
+render();
+</script>
+</body>
+</html>
